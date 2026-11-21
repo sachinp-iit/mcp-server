@@ -1,18 +1,18 @@
+"""STDIO entry point for the transcript RAG MCP Server."""
+
 from mcp.server.fastmcp import FastMCP
 
-from env_loader import *
-from tools import files, nlp, postgres, registry
+from tools import rag
 
-# Create MCP instance
-mcp = FastMCP("production-mcp")
+# Create a dedicated MCP server for transcript RAG operations.
+mcp = FastMCP("transcript-rag-server")
 
-# Register tools
-postgres.register(mcp)
-nlp.register(mcp)
-registry.register(mcp)
-files.register(mcp)
+# Register only the RAG tools:
+# - ingest_transcript_files
+# - ask_transcripts
+
+rag.register(mcp)
 
 if __name__ == "__main__":
-    # STDIO transport for MCP Inspector (development/debug only)
-    # mcp.run(transport="stdio")
-    mcp.run()
+    # Expose the server over STDIO for native MCP client connections.
+    mcp.run(transport="stdio")

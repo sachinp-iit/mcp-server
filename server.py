@@ -1,18 +1,15 @@
+"""MCP SSE entry point for the transcript RAG MCP Server."""
+
 from mcp.server.fastmcp import FastMCP
 
-from env_loader import *
-from tools import files, nlp, postgres, rag, registry
+from tools import rag
 
-mcp = FastMCP("rag-mcp-server")
+# Create the RAG MCP server.
+mcp = FastMCP("transcript-rag-server")
 
-# Register existing tools.
-postgres.register(mcp)
-nlp.register(mcp)
-registry.register(mcp)
-files.register(mcp)
-
-# Register transcript RAG tools.
+# Register transcript ingestion and question-answering tools.
 rag.register(mcp)
 
 if __name__ == "__main__":
+    # Expose the MCP server using Server-Sent Events (SSE)
     mcp.run(transport="sse")
