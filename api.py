@@ -1,11 +1,15 @@
+"""FastAPI application exposing transcript RAG operations"""
+
 from fastapi import FastAPI
 
-from api_router import router as api_router
-from auto_router import router as auto_router
-from env_loader import *
-from logging_config import *
+from api_router import router as rag_router
 
-app = FastAPI(title="MCP REST API", version="1.0.0")
+# Create the FastAPI application.
+app = FastAPI(
+    title="Transcript RAG API",
+    description="REST API for transcript ingestion and query.",
+    version="1.0.0",
+)
 
-app.include_router(auto_router)
-app.include_router(api_router)
+# Register only the RAG endpoints.
+app.include_router(rag_router)
