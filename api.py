@@ -1,5 +1,8 @@
 """FastAPI application exposing transcript RAG operations"""
 
+import env_loader  # noqa: F401
+import logging_config  # noqa: F401
+
 from fastapi import FastAPI
 
 from api_router import router as rag_router

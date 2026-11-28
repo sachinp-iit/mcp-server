@@ -43,5 +43,10 @@ dependencies = [
     "ruff",
 ]
 
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
+
 # Command: uv sync
 # Command to compile our entire project: uv run ruff check . --fix

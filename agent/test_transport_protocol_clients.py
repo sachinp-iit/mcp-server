@@ -3,9 +3,9 @@
 import argparse
 import asyncio
 
+from agent.mcp_client import MCPClient
 from agent.mcp_sse_client import MCPSSEClient
 from agent.rest_client import RESTClient
-from agent.mcp_client import MCPClient
 
 
 async def discover_tools(client, protocol: str) -> None:

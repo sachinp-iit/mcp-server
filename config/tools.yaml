@@ -1,9 +1,32 @@
+
+# Tool registry used by the MCP server.
 tools:
   postgres_select:
     operation: SELECT
+
   postgres_insert:
     operation: INSERT
+
   postgres_update:
     operation: UPDATE
+
   postgres_delete:
     operation: DELETE
+
+
+# Access policies used by the Agent.
+agent_access:
+  # Tools without an explicit policy are denied by default.
+  default_policy: disabled
+
+  # automatic: Available to the LLM during normal conversations.
+  # explicit: Requires an explicit operation request.
+  # disabled: Cannot be executed by the Agent.
+  policies:
+    ask_transcripts:
+      access: automatic
+      description: Query and retrieve information from indexed transcripts.
+
+    ingest_transcript_files:
+      access: explicit
+      description: Ingest transcript files into the RAG indexes.
