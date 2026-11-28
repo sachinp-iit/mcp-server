@@ -12,7 +12,7 @@ class MCPStreamableHTTPClient:
 
     def __init__(
         self,
-        server_url: str = "http://127.0.0.1:8000/mcp",
+        server_url: str = "http://127.0.0.1:8001/mcp",
     ) -> None:
         self.server_url = server_url
         self.session: ClientSession | None = None

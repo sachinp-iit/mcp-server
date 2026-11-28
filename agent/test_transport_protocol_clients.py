@@ -1,5 +1,7 @@
 """Test RAG connectivity across all four supported protocols."""
 
+import env_loader  # noqa: F401
+
 import argparse
 import asyncio
 

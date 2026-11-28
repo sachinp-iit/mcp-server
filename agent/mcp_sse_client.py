@@ -9,7 +9,7 @@ from mcp.client.sse import sse_client
 class MCPSSEClient:
     """Connect to and execute tools on the RAG MCP SSE server."""
 
-    def __init__(self, server_url: str = "http://127.0.0.1:9002/sse"):
+    def __init__(self, server_url: str = "http://127.0.0.1:8000/sse"):
         self.server_url = server_url
         self.session: ClientSession | None = None
         self._exit_stack = AsyncExitStack()
