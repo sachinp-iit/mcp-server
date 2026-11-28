@@ -1,3 +1,4 @@
+
 """REST API client adapter for the RAG Agent."""
 
 import asyncio
@@ -8,19 +9,26 @@ from urllib.request import Request, urlopen
 
 
 class RESTClient:
-    """Discover and execute RAG operations through the FastAPI RESTful API."""
+    """Discover and execute RAG operations through the FastAPI REST API."""
 
     def __init__(
-        self, base_url: str = "http://127.0.0.1:9001", api_key: str | None = None
-    ):
-        self.base_url = base_url
+        self,
+        base_url: str = "http://127.0.0.1:9001",
+        api_key: str | None = None,
+    ) -> None:
+        self.base_url = base_url.rstrip("/")
         self.api_key = api_key or os.getenv("API_KEY")
         self._operations: dict[str, dict] = {}
 
         if not self.api_key:
             raise RuntimeError("API_KEY is not configured.")
 
-    def _request(self, method: str, path: str, body: dict | None = None):
+    def _request(
+        self,
+        method: str,
+        path: str,
+        body: dict | None = None,
+    ):
         """Perform an authenticated HTTP request."""
 
         headers = {
@@ -38,18 +46,19 @@ class RESTClient:
             url=f"{self.base_url}{path}",
             data=data,
             headers=headers,
-            method=method,
+            method=method.upper(),
         )
 
         try:
             with urlopen(request, timeout=120) as response:
                 content = response.read()
-
                 return json.loads(content) if content else None
 
         except HTTPError as error:
             detail = error.read().decode("utf-8", errors="replace")
-            raise RuntimeError(f"REST API Error ({error.code}): {detail}") from error
+            raise RuntimeError(
+                f"REST API Error ({error.code}): {detail}"
+            ) from error
 
         except URLError as error:
             raise RuntimeError(
@@ -57,7 +66,7 @@ class RESTClient:
             ) from error
 
     async def list_tools(self) -> list[dict]:
-        """Discover available RAG operations from the FastAPI OpenAPI schema."""
+        """Discover RAG operations from the FastAPI OpenAPI schema."""
 
         schema = await asyncio.to_thread(
             self._request,
@@ -69,7 +78,11 @@ class RESTClient:
 
         for path, methods in schema.get("paths", {}).items():
             for method, operation in methods.items():
-                if method.lower() not in {"get", "post", "put", "patch", "delete"}:
+                http_method = method.upper()
+
+                if http_method not in {
+                    "GET", "POST", "PUT", "PATCH", "DELETE"
+                }:
                     continue
 
                 if not path.startswith("/rag/"):
@@ -92,40 +105,51 @@ class RESTClient:
                         .get("schemas", {})
                         .get(model_name, {})
                     )
-
                 else:
                     request_schema = schema_ref
 
                 self._operations[operation_id] = {
                     "path": path,
-                    "method": method.upper(),
+                    "method": http_method,
                 }
 
-                tools.append(
-                    {
-                        "name": operation_id,
-                        "description": operation.get("summary", operation_id),
-                        "inputSchema": request_schema,
-                    }
-                )
+                tools.append({
+                    "name": operation_id,
+                    "description": operation.get(
+                        "summary", operation_id
+                    ),
+                    "inputSchema": request_schema,
+                })
 
         return tools
 
-    async def call_tool(self, name: str, arguments: dict):
-        """Execute a discovered REST operation."""
+    async def call_tool(
+        self,
+        name: str,
+        arguments: dict,
+    ):
+        """Execute a previously discovered REST operation."""
 
         if name not in self._operations:
             raise ValueError(
-                f"Unknown REST operation: {name}. Call list_tools() first."
+                f"Unknown REST operation: {name}. "
+                "Call list_tools() first."
             )
 
         operation = self._operations[name]
+        method = operation["method"]
+
+        # Send JSON bodies for methods that support request payloads.
+        # The method is stored in uppercase during tool discovery.
+        request_body = (
+            arguments
+            if method in {"POST", "PUT", "PATCH"}
+            else None
+        )
 
         return await asyncio.to_thread(
             self._request,
-            operation["method"],
+            method,
             operation["path"],
-            arguments
-            if operation["method"] in {"get", "post", "put", "patch", "delete"}
-            else None,
+            request_body,
         )

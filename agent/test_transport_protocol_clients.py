@@ -1,18 +1,19 @@
-"""Test for all three RAG connectivity protocols."""
+"""Test RAG connectivity across all four supported protocols."""
 
 import argparse
 import asyncio
 
 from agent.mcp_client import MCPClient
 from agent.mcp_sse_client import MCPSSEClient
+from agent.mcp_streamable_http_client import MCPStreamableHTTPClient
 from agent.rest_client import RESTClient
 
 
 async def discover_tools(client, protocol: str) -> None:
-    """Discover RAG tools and execute a sample question."""
+    """Discover RAG tools using the selected transport protocol."""
 
     if protocol == "rest":
-        # REST client does not require persistent connection.
+        # REST client does not require a persistent connection.
         tools = await client.list_tools()
         print(f"\n{protocol.upper()} discovered tools:")
 
@@ -23,7 +24,6 @@ async def discover_tools(client, protocol: str) -> None:
 
     # Connect to the MCP server using the selected transport protocol.
     async with client as connection:
-        # Discover tools without executing any of them.
         tools = await connection.list_tools()
 
         print(f"\n{protocol.upper()} discovered tools:")
@@ -39,6 +39,8 @@ async def main(protocol: str) -> None:
         client = MCPClient()
     elif protocol == "sse":
         client = MCPSSEClient()
+    elif protocol == "streamable_http":
+        client = MCPStreamableHTTPClient()
     else:
         client = RESTClient()
 
@@ -47,10 +49,14 @@ async def main(protocol: str) -> None:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(
-        description="Discover RAG tools thorugh available protocols."
+        description="Discover RAG tools through available protocols."
     )
 
-    parser.add_argument("--protocol", choices=["stdio", "sse", "rest"], required=True)
+    parser.add_argument(
+        "--protocol",
+        choices=["stdio", "sse", "streamable_http", "rest"],
+        required=True,
+    )
 
     args = parser.parse_args()
     asyncio.run(main(args.protocol))
